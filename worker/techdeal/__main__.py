@@ -51,6 +51,8 @@ def read_shop(shop_id: str, cfg: dict, sources: dict) -> dict:
             except Exception as e:  # one broken page must not stop the others
                 errors.append(f"{cat_id} {src}: {e}")
                 log.error("%s / %s failed: %s\n%s", shop_id, cat_id, e, traceback.format_exc())
+    if f.blocked:
+        errors.insert(0, f"{f.blocked} pages refused by the shop's bot protection (Cloudflare)")
     return {"offers": result, "errors": errors, "requests": f.requests_made}
 
 
@@ -147,6 +149,8 @@ def test(args: list[str]):
         print(f"    specs {specs_for(cat, o.name, o.text)}")
         print(f"    {o.url}")
     print(f"\n{f.requests_made} pages read.")
+    if f.blocked:
+        print(f"WARNING: {f.blocked} pages were refused by the shop's bot protection (Cloudflare).")
 
 
 def main():

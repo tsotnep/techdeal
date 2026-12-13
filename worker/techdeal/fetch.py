@@ -29,6 +29,7 @@ class Fetcher:
         self._last = 0.0
         self._robots: dict[str, urllib.robotparser.RobotFileParser | None] = {}
         self.requests_made = 0
+        self.blocked = 0  # requests refused by a bot-protection page
 
     def _allowed(self, url: str) -> bool:
         if not self.respect_robots:
@@ -76,6 +77,10 @@ class Fetcher:
                 r.encoding = r.encoding if r.encoding and r.encoding.lower() != "iso-8859-1" else "utf-8"
                 return r.text
             if r.status_code in (404, 410):
+                return None
+            if r.status_code in (403, 503) and ("Just a moment" in r.text[:3000] or "cf-mitigated" in r.headers):
+                self.blocked += 1
+                log.warning("GET %s: the shop's bot protection (Cloudflare) refused the request", url)
                 return None
             if r.status_code in (429, 500, 502, 503, 504) and attempt < retries:
                 time.sleep(10 * (attempt + 1))
