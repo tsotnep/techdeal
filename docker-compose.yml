@@ -1,0 +1,51 @@
+name: techdeal
+
+services:
+  web:
+    build:
+      context: ./web
+      args:
+        GIT_COMMIT: ${GIT_COMMIT:-dev}
+    container_name: techdeal-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8002:80"
+    volumes:
+      - data:/srv/data:ro
+    mem_limit: 64m
+    labels:
+      site: techdeal
+
+  worker:
+    build:
+      context: ./worker
+      args:
+        GIT_COMMIT: ${GIT_COMMIT:-dev}
+    container_name: techdeal-worker
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Tbilisi
+      RUN_AT: ${RUN_AT:-05:00}
+      REQUEST_DELAY: ${REQUEST_DELAY:-1.5}
+    volumes:
+      - data:/data
+    mem_limit: 512m
+    labels:
+      site: techdeal
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: techdeal-tunnel
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - web
+    mem_limit: 128m
+    labels:
+      site: techdeal
+
+volumes:
+  data:

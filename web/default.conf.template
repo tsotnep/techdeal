@@ -1,0 +1,33 @@
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+    server_tokens off;
+
+    gzip on;
+    gzip_types application/json application/javascript text/css image/svg+xml;
+    gzip_min_length 512;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+
+    location = /health {
+        default_type application/json;
+        return 200 '{"ok":true,"version":"${GIT_COMMIT}"}';
+    }
+
+    # data files the worker writes once a day (read-only volume)
+    location /data/ {
+        alias /srv/data/public/;
+        add_header Cache-Control "public, max-age=600" always;
+        add_header X-Content-Type-Options nosniff always;
+    }
+    location = /data/status.json { return 404; }
+
+    location / {
+        add_header Cache-Control "public, max-age=300" always;
+        add_header X-Content-Type-Options nosniff always;
+        try_files $uri /index.html;
+    }
+}
