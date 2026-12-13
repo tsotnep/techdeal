@@ -1,9 +1,14 @@
 # techdeal
 
 Compares tech prices across Georgian shops (Alta, Zoommer, PCShop, Elit Electronics, Telco).
-Once a day the **worker** reads the shops' category pages, saves every price in a small SQLite
-database, matches the same device across shops by its model code, and writes ready-made data files.
-The **web** container (nginx) only serves the page and those files, so visitors cost almost nothing.
+
+The shops block servers with Cloudflare bot protection, so the pages are read by a small **Chrome
+extension** (`extension/`) running in your own Chrome: once a day it opens the shops' category pages in a
+minimized window (no pictures or videos are downloaded) and sends each page to the server. The **worker**
+on the server reads the prices from those pages, saves every price in a small SQLite database, matches the
+same device across shops by its model code, and writes ready-made data files. The **web** container
+(nginx) serves the page and those files, and passes the extension's uploads to the worker
+(`/api/collector/`, protected by `INGEST_TOKEN` from `.env`).
 
 | | |
 |---|---|
@@ -12,7 +17,7 @@ The **web** container (nginx) only serves the page and those files, so visitors 
 | Port | `127.0.0.1:8002` |
 | Compose project | `techdeal` (containers `techdeal-web`, `techdeal-worker`, `techdeal-tunnel`) |
 | Data | Docker volume `techdeal_data` (database + data files). **Never delete it**: it holds the price history. |
-| Daily run | 05:00 Tbilisi time (`RUN_AT` in `.env`); the very first run starts right after the first deploy |
+| Daily run | done by the Chrome extension at the time set in its settings (default 05:00 on your PC) |
 
 ## What's where
 
@@ -25,18 +30,21 @@ The **web** container (nginx) only serves the page and those files, so visitors 
 
 ```bash
 curl -s http://127.0.0.1:8002/health                         # is the site up, which version
-docker compose logs --tail 50 worker                         # what the daily job did
-docker compose exec worker python -m techdeal test alta      # check one shop still reads correctly
-docker compose exec worker python -m techdeal test zoommer phones --detail
-docker compose exec worker python -m techdeal run            # read all shops right now (takes a while)
-docker compose exec worker cat /data/public/status.json      # last run: products and errors per shop
+docker compose logs --tail 50 worker                         # what the last collection did
+docker compose exec worker python -m techdeal status         # products and problems per shop
 ```
 
 ## Server setup (once)
 
-See the steps in the chat / `server/setup-and-conventions.md`. In short: create user `techdeal`,
-add a read-only deploy key, clone into `~/techdeal-site`, `cp .env.example .env && chmod 600 .env`,
-run `./deploy.sh`, then `./scripts/install-autodeploy.sh`.
+Run `scripts/setup-server.sh` as your admin user. It creates the user, the deploy key (and waits while you
+add it on GitHub), downloads the code, makes `.env` with a new `INGEST_TOKEN`, starts the site and turns on
+automatic updates.
+
+## The Chrome extension
+
+Chrome -> `chrome://extensions` -> turn on *Developer mode* -> *Load unpacked* -> choose the `extension`
+folder. In its settings page enter the site address and the `INGEST_TOKEN`, then *Test connection* and
+*Collect now*. To read more pages, add their addresses to `worker/sources.json` (no extension update needed).
 
 ## Tests
 

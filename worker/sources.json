@@ -1,91 +1,59 @@
 {
-  "_help": "Which shops and which category pages the daily job reads. Add a page URL to a category's list to read it too. 'cards' shops are read from their category pages; 'woocommerce' (PCShop) uses the shop's product API, with the category slug in place of a URL.",
+  "_help": "Which shops and which category pages are read. To read another category page, add its URL to the category's list for that shop. 'cards' shops: product cards on category pages, next pages with ?page=N. 'woo' shops (PCShop, WooCommerce): next pages with /page/N/. 'mode': 'browser' = read by the Chrome extension on your PC; 'server' = read by the server itself (only works for shops that don't block servers).",
   "shops": {
-    "alta": {
-      "name": "Alta",
-      "kind": "cards",
-      "base": "https://alta.ge",
-      "product_href": "/[^/]+-p\\d+/?$",
-      "page_param": "page",
-      "max_pages": 40,
-      "detail": true
-    },
-    "zoommer": {
-      "name": "Zoommer",
-      "kind": "cards",
-      "base": "https://zoommer.ge",
-      "product_href": "/[^/]+-p\\d+/?$",
-      "page_param": "page",
-      "max_pages": 40,
-      "detail": true
-    },
-    "pcshop": {
-      "name": "PCShop",
-      "kind": "woocommerce",
-      "base": "https://pcshop.ge",
-      "product_href": "/shop/[^/]+/?$",
-      "max_pages": 40,
-      "detail": false
-    },
-    "elit": {
-      "name": "Elit Electronics",
-      "kind": "cards",
-      "base": "https://ee.ge",
-      "product_href": "/[^/]+-p\\d+/?$",
-      "page_param": "page",
-      "max_pages": 40,
-      "detail": true
-    },
-    "telco": {
-      "name": "Telco",
-      "kind": "cards",
-      "base": "https://telco.ge",
-      "product_href": "/(product|products|shop)/[^/]+/?$",
-      "page_param": "page",
-      "max_pages": 20,
-      "detail": true
-    }
+    "alta":    {"name": "Alta",             "kind": "cards", "mode": "browser", "base": "https://alta.ge",    "product_href": "/[^/]+-p\\d+/?$", "page_param": "page", "max_pages": 40},
+    "zoommer": {"name": "Zoommer",          "kind": "cards", "mode": "browser", "base": "https://zoommer.ge", "product_href": "/[^/]+-p\\d+/?$", "page_param": "page", "max_pages": 40},
+    "pcshop":  {"name": "PCShop",           "kind": "woo",   "mode": "browser", "base": "https://pcshop.ge",  "product_href": "/shop/[^/]+/?$",  "max_pages": 40},
+    "elit":    {"name": "Elit Electronics", "kind": "cards", "mode": "browser", "base": "https://ee.ge",      "product_href": "/[^/]+-p\\d+/?$", "page_param": "page", "max_pages": 40},
+    "telco":   {"name": "Telco",            "kind": "cards", "mode": "browser", "base": "https://telco.ge",   "product_href": "/(product|products|shop)/[^/]+/?$", "page_param": "page", "max_pages": 20}
   },
   "categories": {
     "laptops": {
       "name": "Laptops",
       "sources": {
-        "alta": ["https://alta.ge/en/computers-accessories/laptop-c34s"],
+        "alta":    ["https://alta.ge/en/computers-accessories/laptop-c34s"],
         "zoommer": ["https://zoommer.ge/en/laptops-c531"],
-        "pcshop": ["notebooks"],
-        "elit": ["https://ee.ge/en/laptops-c58t"]
+        "pcshop":  ["https://pcshop.ge/product-category/notebooks/"],
+        "elit":    ["https://ee.ge/en/laptops-c58t"]
       }
     },
     "phones": {
       "name": "Phones",
       "sources": {
+        "alta":    ["https://alta.ge/en/mobile-phones-accessories/mobile-phones-c16s"],
         "zoommer": ["https://zoommer.ge/en/mobile-phones-c855"],
-        "pcshop": ["smartphones"]
+        "pcshop":  ["https://pcshop.ge/product-category/smartphones-tablets/smartphones/"]
       }
     },
     "tablets": {
       "name": "Tablets",
       "sources": {
-        "pcshop": ["tablets"]
+        "pcshop":  ["https://pcshop.ge/product-category/smartphones-tablets/tablets/"]
       }
     },
     "monitors": {
       "name": "Monitors",
       "sources": {
-        "pcshop": ["monitors"]
+        "pcshop":  ["https://pcshop.ge/product-category/monitors-accessories/monitors/"]
       }
     },
     "network": {
       "name": "Routers & switches",
       "sources": {
         "zoommer": ["https://zoommer.ge/en/network-switch-c1283s"],
-        "pcshop": ["hub-switches", "wireless-routers", "routers", "wireless-access-points"]
+        "pcshop":  ["https://pcshop.ge/product-category/connectivity/hub-switches/",
+                    "https://pcshop.ge/product-category/connectivity/wireless-routers/",
+                    "https://pcshop.ge/product-category/connectivity/routers/",
+                    "https://pcshop.ge/product-category/connectivity/wireless-access-points/"]
       }
     },
     "input": {
       "name": "Mice & keyboards",
       "sources": {
-        "pcshop": ["mouse", "keyboards", "keyboard-mouse-combo"]
+        "zoommer": ["https://zoommer.ge/en/laptop-accessories-c700"],
+        "pcshop":  ["https://pcshop.ge/product-category/accessories/mouse/",
+                    "https://pcshop.ge/product-category/accessories/keyboards/",
+                    "https://pcshop.ge/product-category/accessories/keyboard-mouse-combo/"]
       }
     }
   }

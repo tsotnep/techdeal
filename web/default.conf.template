@@ -25,6 +25,16 @@ server {
     }
     location = /data/status.json { return 404; }
 
+    # the Chrome extension sends shop pages here; the worker checks the key
+    location /api/collector/ {
+        resolver 127.0.0.11 valid=30s ipv6=off;
+        set $collector http://worker:8080;
+        proxy_pass $collector;
+        proxy_set_header Host $host;
+        client_max_body_size 12m;
+        proxy_read_timeout 300s;
+    }
+
     location / {
         add_header Cache-Control "public, max-age=300" always;
         add_header X-Content-Type-Options nosniff always;

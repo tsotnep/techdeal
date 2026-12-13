@@ -80,6 +80,8 @@ def build(con, out_dir: str, sources: dict, today: str | None = None) -> dict:
             specs = json.loads(prod["specs"] or "{}")
             if prod["brand"]:
                 specs["brand"] = prod["brand"]
+            if cat_id == "input" and specs.get("type") == "Other":
+                continue  # bags, stands and cables from mixed accessory pages
 
             # one offer per shop: the cheapest (shops sometimes list colours separately)
             per_shop = {}

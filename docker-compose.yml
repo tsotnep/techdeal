@@ -27,6 +27,7 @@ services:
       TZ: Asia/Tbilisi
       RUN_AT: ${RUN_AT:-05:00}
       REQUEST_DELAY: ${REQUEST_DELAY:-1.5}
+      INGEST_TOKEN: ${INGEST_TOKEN:-}
     volumes:
       - data:/data
     mem_limit: 512m

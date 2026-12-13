@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "techdeal price collector",
+  "version": "1.0.0",
+  "description": "Once a day, opens the shops' category pages in a minimized window and sends the prices to your techdeal server.",
+  "permissions": ["alarms", "storage", "tabs", "scripting", "declarativeNetRequest"],
+  "host_permissions": [
+    "https://alta.ge/*",
+    "https://zoommer.ge/*",
+    "https://pcshop.ge/*",
+    "https://ee.ge/*",
+    "https://telco.ge/*"
+  ],
+  "optional_host_permissions": ["https://*/*"],
+  "background": { "service_worker": "background.js" },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "action": { "default_title": "techdeal price collector" },
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" },
+  "minimum_chrome_version": "116"
+}
